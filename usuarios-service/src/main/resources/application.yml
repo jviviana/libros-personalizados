@@ -1,0 +1,26 @@
+# Cada valor ${VARIABLE:defecto} se toma de una variable de entorno (docker-compose)
+# y, si no existe, usa el valor por defecto (útil para correrlo desde IntelliJ).
+server:
+  port: 8081
+
+spring:
+  application:
+    name: usuarios-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/usuarios_db}
+    username: ${SPRING_DATASOURCE_USERNAME:libros}
+    password: ${SPRING_DATASOURCE_PASSWORD:libros123}
+  jpa:
+    hibernate:
+      ddl-auto: update      # JPA crea/actualiza la tabla usuarios a partir de la entidad
+    show-sql: true
+    open-in-view: false
+
+jwt:
+  secret: ${JWT_SECRET:cambia-esta-clave-por-una-de-32-caracteres-o-mas}
+  expiracion-minutos: ${JWT_EXPIRACION_MINUTOS:120}
+
+# Administrador que se crea al arrancar si todavía no existe
+admin:
+  email: ${ADMIN_EMAIL:admin@libros.com}
+  password: ${ADMIN_PASSWORD:admin123}
