@@ -1,0 +1,8 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: generador-service
+# Este servicio no usa base de datos: recibe las secciones de la plantilla y los
+# datos del formulario, y devuelve los capítulos ya armados. libros-service los guarda.
