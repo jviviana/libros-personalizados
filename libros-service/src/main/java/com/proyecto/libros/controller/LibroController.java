@@ -45,6 +45,13 @@ public class LibroController {
         return service.actualizar(id, usuarioId, req);
     }
 
+    // Vuelve a pedir los capítulos cuando la generación falló (estado ERROR_GENERACION).
+    @PostMapping("/{id}/reintentar")
+    public LibroResponse reintentar(@PathVariable Long id,
+                                    @RequestHeader("X-User-Id") Long usuarioId) {
+        return service.reintentar(id, usuarioId);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void eliminar(@PathVariable Long id,

@@ -18,3 +18,7 @@ spring:
     init:
       mode: always                   # ejecuta data.sql en cada arranque (ON CONFLICT evita duplicados)
       encoding: UTF-8
+
+# Dirección de generador-service (en docker-compose será http://generador-service:8083)
+generador:
+  url: ${GENERADOR_URL:http://localhost:8083}
