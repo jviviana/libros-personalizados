@@ -79,16 +79,7 @@ public class LibroService {
         return LibroResponse.de(libro);
     }
 
-    @Transactional
-    public LibroResponse actualizar(Long id, Long usuarioId, LibroRequest req) {
-        Libro libro = buscarDelUsuario(id, usuarioId);
-        Plantilla plantilla = buscarPlantilla(req.plantillaId());
-        validarCapitulos(plantilla, req.numCapitulos());
-        libro.setPlantilla(plantilla);
-        libro.setEstilo(buscarEstilo(req.estiloId()));
-        copiarFicha(req, libro);
-        return LibroResponse.de(libro);
-    }
+    // No hay "actualizar": un libro generado no se edita (si el usuario quiere otro, crea uno nuevo).
 
     @Transactional
     public void eliminar(Long id, Long usuarioId) {

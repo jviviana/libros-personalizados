@@ -9,7 +9,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-// X-User-Id lo agrega el gateway a partir del JWT: cada usuario solo ve y modifica sus libros.
+// X-User-Id lo agrega el gateway a partir del JWT: cada usuario solo ve y elimina sus libros.
+// El libro no se edita (no hay PUT): se crea, se consulta, se elimina o se reintenta su generación.
 @RestController
 @RequestMapping("/api/libros")
 public class LibroController {
@@ -36,13 +37,6 @@ public class LibroController {
     public LibroResponse obtener(@PathVariable Long id,
                                  @RequestHeader("X-User-Id") Long usuarioId) {
         return service.obtener(id, usuarioId);
-    }
-
-    @PutMapping("/{id}")
-    public LibroResponse actualizar(@PathVariable Long id,
-                                    @RequestHeader("X-User-Id") Long usuarioId,
-                                    @Valid @RequestBody LibroRequest req) {
-        return service.actualizar(id, usuarioId, req);
     }
 
     // Vuelve a pedir los capítulos cuando la generación falló (estado ERROR_GENERACION).
