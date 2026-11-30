@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera('Error')}"></head>
+<body>
+<header th:replace="~{fragmentos :: menu}"></header>
+<main class="angosto">
+    <h1>No se pudo completar</h1>
+    <div class="aviso">
+        <p th:text="${respuesta?.get('mensaje') ?: 'Ocurrió un error. Intenta de nuevo.'}"></p>
+        <ul th:if="${respuesta?.get('campos') != null}">
+            <li th:each="campo : ${respuesta.get('campos')}" th:text="${campo.key + ': ' + campo.value}"></li>
+        </ul>
+    </div>
+    <a class="boton" href="javascript:history.back()">Volver</a>
+</main>
+</body>
+</html>

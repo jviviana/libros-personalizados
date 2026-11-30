@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera('Mi cuenta')}"></head>
+<body>
+<header th:replace="~{fragmentos :: menu}"></header>
+<main class="angosto">
+    <h1>Mi cuenta</h1>
+    <form class="tarjeta" th:action="@{/cuenta}" method="post">
+        <label>Nombre
+            <input name="nombre" th:value="${session.usuario.nombre}" maxlength="100" required>
+        </label>
+        <label>Correo
+            <input type="email" name="email" th:value="${session.usuario.email}" maxlength="150" required>
+        </label>
+        <label>Nueva contraseña (déjala vacía para conservar la actual)
+            <input type="password" name="password" minlength="6" maxlength="72" autocomplete="new-password">
+        </label>
+        <button class="boton">Guardar cambios</button>
+    </form>
+</main>
+</body>
+</html>
