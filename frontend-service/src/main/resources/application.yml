@@ -1,0 +1,13 @@
+server:
+  port: 8084
+  servlet:
+    session:
+      tracking-modes: cookie    # el id de sesión no se agrega a la URL
+
+spring:
+  application:
+    name: frontend-service
+
+# El front-end solo habla con el api-gateway (en docker-compose será http://api-gateway:8080)
+gateway:
+  url: ${GATEWAY_URL:http://localhost:8080}
