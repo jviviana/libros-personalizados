@@ -188,11 +188,11 @@ Cada valor de `application.yml` se puede cambiar con una variable de entorno; si
 |-------------------------------|---------------------------------------------------|
 | `SPRING_DATASOURCE_URL`       | `jdbc:postgresql://localhost:5432/<servicio>_db`  |
 | `SPRING_DATASOURCE_USERNAME`  | `libros`                                          |
-| `SPRING_DATASOURCE_PASSWORD`  | `libros123`                                       |
+| `SPRING_DATASOURCE_PASSWORD`  | `<tu-contraseña-de-bd>`                                       |
 | `JWT_SECRET`                  | clave de ejemplo (cámbiala, mínimo 32 caracteres) |
 | `JWT_EXPIRACION_MINUTOS`      | `120`                                             |
 | `ADMIN_EMAIL`                 | `admin@libros.com`                                |
-| `ADMIN_PASSWORD`              | `admin123`                                        |
+| `ADMIN_PASSWORD`              | `<contraseña-del-admin>`                                        |
 
 ### Pruebas
 
