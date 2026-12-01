@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!-- Piezas comunes de todas las pantallas -->
+<head th:fragment="cabecera(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo}">Libros Personalizados</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<body>
+<!-- Menú de navegación -->
+<header th:fragment="menu" class="barra">
+    <a class="marca" th:href="@{/}">Libros Personalizados</a>
+    <nav th:if="${session.usuario != null}">
+        <a th:href="@{/libros}">Mis libros</a>
+        <a th:href="@{/libros/nuevo}">Crear libro</a>
+        <a th:if="${session.usuario.rol == 'ADMIN'}" th:href="@{/admin/plantillas}">Plantillas</a>
+        <a th:if="${session.usuario.rol == 'ADMIN'}" th:href="@{/admin/estilos}">Estilos</a>
+        <a th:href="@{/cuenta}">Mi cuenta</a>
+        <form th:action="@{/logout}" method="post">
+            <button class="enlace">Cerrar sesión</button>
+        </form>
+    </nav>
+    <nav th:if="${session.usuario == null}">
+        <a th:href="@{/login}">Iniciar sesión</a>
+        <a th:href="@{/registro}">Registrarse</a>
+    </nav>
+</header>
+</body>
+</html>

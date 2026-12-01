@@ -29,7 +29,7 @@ El sistema tiene **5 servicios**: 3 microservicios de negocio, un API Gateway y 
          ┌──────────────┴──────────────┐
 ┌────────▼─────────┐          ┌────────▼─────────┐      ┌───────────────────┐
 │ usuarios-service │          │  libros-service  │─────►│ generador-service │
-│    puerto 8081   │          │    puerto 8082   │      │    puerto 8083    │
+│    puerto 8081   │          │    puerto 8082   │      │ (Circuit Breaker) │
 └────────┬─────────┘          └────────┬─────────┘      └───────────────────┘
      usuarios_db                   libros_db
          └────────── PostgreSQL ───────┘
@@ -39,22 +39,12 @@ El sistema tiene **5 servicios**: 3 microservicios de negocio, un API Gateway y 
 |---------------------|---------------------------------------------------------------------------------|---------------|
 | `usuarios-service`  | Registro, inicio de sesión con JWT y datos del usuario                          | ✅ Hecho      |
 | `libros-service`    | "Mis libros" y administración del catálogo de plantillas y estilos              | ✅ Hecho      |
-| `generador-service` | Arma los capítulos del libro a partir de las secciones de la plantilla          | ✅ Hecho      |
+| `generador-service` | Arma los capítulos del libro a partir de las secciones de la plantilla          | ⏳ Pendiente  |
 | `api-gateway`       | Punto único de entrada; protege las rutas con el token                          | ⏳ Pendiente  |
 | `frontend-service`  | Pantallas con Thymeleaf: cuenta, formulario del libro, mis libros y administración | ⏳ Pendiente  |
 | PostgreSQL          | Una base de datos por microservicio (`usuarios_db` y `libros_db`)               | ✅ Script `db/init.sql` |
 
-Cada microservicio tiene **su propia base de datos**. Por eso `libros.usuario_id` es una referencia lógica y no una llave foránea. `generador-service` no tiene base de datos: solo arma el texto, y `libros-service` guarda los capítulos.
-
-### Generación y Circuit Breaker
-
-`libros-service` llama a `generador-service` (`POST /api/generador/capitulos`) a través de un **Circuit Breaker** de Resilience4j:
-
-- **Cerrado:** las llamadas pasan normal.
-- **Abierto:** si fallan al menos la mitad de las últimas 5 llamadas (mínimo 3), deja de llamar al generador durante 20 segundos y falla de inmediato.
-- **Semiabierto:** pasados los 20 segundos deja pasar una llamada de prueba; si sale bien, se cierra.
-
-Si el generador está apagado, lento (más de 5 s) o el circuito está abierto, el libro se guarda igual con el estado `ERROR_GENERACION` y se puede reintentar con `POST /api/libros/{id}/reintentar`.
+Cada microservicio tiene **su propia base de datos**. Por eso `libros.usuario_id` es una referencia lógica y no una llave foránea.
 
 ## Módulos del MVP
 
@@ -126,8 +116,7 @@ Estados de un libro: `PENDIENTE`, `GENERADO` y `ERROR_GENERACION`.
 | Spring Security Crypto        | Cifrado de contraseñas con BCrypt                    |
 | **JJWT 0.12**                 | Tokens JWT                                           |
 | **Thymeleaf**                 | Pantallas del front-end (pendiente)                  |
-| **Resilience4j 2.4**          | Circuit Breaker ante fallas del generador            |
-| RestClient                    | Llamadas HTTP de libros-service al generador         |
+| Circuit Breaker               | Resiliencia ante fallas del generador (pendiente)    |
 | **PostgreSQL**                | Base de datos                                        |
 | Lombok                        | Menos código repetitivo                              |
 | **Maven**                     | Construcción (incluye Maven Wrapper `mvnw`)          |
@@ -155,23 +144,12 @@ Los servicios leen las cabeceras `X-User-Id` y `X-User-Role`, que agrega el gate
 |---------------------|----------------------------------|-------------------------|
 | GET / POST          | `/api/libros`                    | Usuario autenticado     |
 | GET / DELETE        | `/api/libros/{id}`               | Dueño del libro         |
-| POST                | `/api/libros/{id}/reintentar`    | Dueño del libro (si la generación falló) |
 | GET                 | `/api/plantillas`, `/{id}`       | Todos                   |
 | POST / PUT / DELETE | `/api/plantillas`, `/{id}`       | ADMIN                   |
 | GET / POST          | `/api/plantillas/{id}/secciones` | GET todos, POST ADMIN   |
 | PUT / DELETE        | `/api/secciones/{id}`            | ADMIN                   |
 | GET                 | `/api/estilos`, `/{id}`          | Todos                   |
 | POST / PUT / DELETE | `/api/estilos`, `/{id}`          | ADMIN                   |
-
-El libro no tiene `PUT`: un libro generado no se edita.
-
-### generador-service — `http://localhost:8083`
-
-| Método | Ruta                        | Acceso                                  |
-|--------|-----------------------------|-----------------------------------------|
-| POST   | `/api/generador/capitulos`  | Interno: lo llama `libros-service`      |
-
-Recibe el protagonista, el tema, el tono, el número de capítulos y las secciones de la plantilla, y devuelve los capítulos con los marcadores reemplazados.
 
 ## Cómo ejecutarlo
 
@@ -198,13 +176,6 @@ Requisitos: Java 17 y PostgreSQL con un usuario `libros` / `libros123`.
    ./mvnw spring-boot:run
    ```
 
-   ```bash
-   cd generador-service
-   ./mvnw spring-boot:run
-   ```
-
-   También se pueden levantar desde IntelliJ con la flecha ▶ de cada clase `...Application` (antes, agregar cada `pom.xml` con **Add as Maven Project**).
-
 Las tablas se crean solas al arrancar (`ddl-auto: update`).
 
 ### Variables de entorno
@@ -220,7 +191,6 @@ Cada valor de `application.yml` se puede cambiar con una variable de entorno; si
 | `JWT_EXPIRACION_MINUTOS`      | `120`                                             |
 | `ADMIN_EMAIL`                 | `admin@libros.com`                                |
 | `ADMIN_PASSWORD`              | `admin123`                                        |
-| `GENERADOR_URL`               | `http://localhost:8083` (lo usa `libros-service`) |
 
 ### Pruebas
 

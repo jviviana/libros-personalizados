@@ -1,0 +1,61 @@
+# Levanta todo el sistema con:  docker-compose up --build
+# Desde el navegador solo se entra por el front-end (8084) y el api-gateway (8080).
+services:
+
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: libros
+      POSTGRES_PASSWORD: libros123
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U libros"]
+      interval: 5s
+      retries: 10
+
+  usuarios-service:
+    build: ./usuarios-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/usuarios_db
+      JWT_SECRET: ${JWT_SECRET:-cambia-esta-clave-por-una-de-32-caracteres-o-mas}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  libros-service:
+    build: ./libros-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/libros_db
+      GENERADOR_URL: http://generador-service:8083
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  generador-service:
+    build: ./generador-service
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      USUARIOS_URL: http://usuarios-service:8081
+      LIBROS_URL: http://libros-service:8082
+      JWT_SECRET: ${JWT_SECRET:-cambia-esta-clave-por-una-de-32-caracteres-o-mas}
+    depends_on:
+      - usuarios-service
+      - libros-service
+
+  frontend-service:
+    build: ./frontend-service
+    ports:
+      - "8084:8084"
+    environment:
+      GATEWAY_URL: http://api-gateway:8080
+    depends_on:
+      - api-gateway
+
+volumes:
+  pgdata:

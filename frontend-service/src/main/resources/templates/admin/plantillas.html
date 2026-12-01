@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera('Plantillas')}"></head>
+<body>
+<header th:replace="~{fragmentos :: menu}"></header>
+<main>
+    <h1>Plantillas</h1>
+    <table>
+        <tr><th>Nombre</th><th>Género</th><th>Descripción</th><th>Secciones</th><th></th></tr>
+        <tr th:each="p : ${plantillas}">
+            <td th:text="${p.nombre}"></td>
+            <td th:text="${p.genero}"></td>
+            <td th:text="${p.descripcion}"></td>
+            <td th:text="${p.secciones.size()}"></td>
+            <td class="acciones">
+                <a class="boton" th:href="@{/admin/plantillas/{id}(id=${p.id})}">Editar</a>
+                <form th:action="@{/admin/plantillas/{id}/eliminar(id=${p.id})}" method="post" onsubmit="return confirm('¿Seguro que quieres eliminar?')">
+                    <button class="boton peligro">Eliminar</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+
+    <h2>Nueva plantilla</h2>
+    <form class="tarjeta" th:action="@{/admin/plantillas}" method="post">
+        <label>Nombre <input name="nombre" maxlength="100" required></label>
+        <label>Género <input name="genero" maxlength="50" required></label>
+        <label>Descripción <input name="descripcion" maxlength="300"></label>
+        <button class="boton">Crear plantilla</button>
+    </form>
+</main>
+</body>
+</html>

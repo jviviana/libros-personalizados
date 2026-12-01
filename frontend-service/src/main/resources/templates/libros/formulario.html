@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera(${libro == null ? 'Crear libro' : 'Editar libro'})}"></head>
+<body>
+<header th:replace="~{fragmentos :: menu}"></header>
+<main class="angosto">
+    <h1 th:text="${libro == null ? 'Crear libro' : 'Editar ficha del libro'}"></h1>
+    <p class="detalle" th:if="${libro != null}">Al editar la ficha no se vuelven a generar los capítulos.</p>
+
+    <form class="tarjeta" method="post"
+          th:action="${libro == null} ? @{/libros/nuevo} : @{/libros/{id}/editar(id=${libro.id})}">
+        <label>Plantilla
+            <select name="plantillaId" required>
+                <option th:each="p : ${plantillas}" th:value="${p.id}"
+                        th:selected="${libro?.plantillaId == p.id}"
+                        th:text="${p.nombre + ' (' + p.secciones.size() + ' secciones)'}"></option>
+            </select>
+        </label>
+        <label>Estilo de ilustración
+            <select name="estiloId" required>
+                <option th:each="e : ${estilos}" th:value="${e.id}"
+                        th:selected="${libro?.estiloId == e.id}" th:text="${e.nombre}"></option>
+            </select>
+        </label>
+        <label>Título
+            <input name="titulo" th:value="${libro?.titulo}" maxlength="150" required>
+        </label>
+        <label>Protagonista
+            <input name="protagonista" th:value="${libro?.protagonista}" maxlength="80" required>
+        </label>
+        <label>Edad del lector
+            <input type="number" name="edadLector" th:value="${libro?.edadLector}" min="1" max="99" required>
+        </label>
+        <label>Tema
+            <input name="tema" th:value="${libro?.tema}" maxlength="300" required>
+        </label>
+        <label>Tono
+            <select name="tono">
+                <option th:each="t : ${ {'divertido', 'emotivo', 'aventurero', 'educativo'} }"
+                        th:value="${t}" th:selected="${libro?.tono == t}" th:text="${t}"></option>
+            </select>
+        </label>
+        <label>Número de capítulos (de 3 a 12, máximo uno por sección)
+            <input type="number" name="numCapitulos" th:value="${libro?.numCapitulos}" min="3" max="12" required>
+        </label>
+        <label>Dedicatoria (opcional)
+            <textarea name="dedicatoria" th:text="${libro?.dedicatoria}" maxlength="300" rows="3"></textarea>
+        </label>
+        <button class="boton" th:text="${libro == null ? 'Generar libro' : 'Guardar cambios'}"></button>
+    </form>
+</main>
+</body>
+</html>

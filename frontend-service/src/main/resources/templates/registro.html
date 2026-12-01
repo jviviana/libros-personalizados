@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera('Registro')}"></head>
+<body>
+<header th:replace="~{fragmentos :: menu}"></header>
+<main class="angosto">
+    <h1>Crear cuenta</h1>
+    <form class="tarjeta" th:action="@{/registro}" method="post">
+        <label>Nombre <input name="nombre" maxlength="100" required></label>
+        <label>Correo <input type="email" name="email" maxlength="150" required></label>
+        <label>Contraseña (mínimo 6 caracteres)
+            <input type="password" name="password" minlength="6" maxlength="72" required>
+        </label>
+        <button class="boton">Registrarme</button>
+    </form>
+    <p>¿Ya tienes cuenta? <a th:href="@{/login}">Inicia sesión</a></p>
+</main>
+</body>
+</html>

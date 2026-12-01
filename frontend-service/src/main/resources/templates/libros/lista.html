@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera('Mis libros')}"></head>
+<body>
+<header th:replace="~{fragmentos :: menu}"></header>
+<main>
+    <h1>Mis libros</h1>
+    <p th:if="${libros.isEmpty()}">Todavía no tienes libros. <a th:href="@{/libros/nuevo}">Crea el primero</a>.</p>
+
+    <div class="estante">
+        <article class="tarjeta libro" th:each="libro : ${libros}">
+            <span th:class="'estado ' + ${libro.estado}"
+                  th:text="${libro.estado == 'GENERADO' ? 'Generado' : (libro.estado == 'ERROR_GENERACION' ? 'Error de generación' : 'Pendiente')}"></span>
+            <h2 th:text="${libro.titulo}"></h2>
+            <p th:text="'Protagonista: ' + ${libro.protagonista}"></p>
+            <p class="detalle" th:text="${libro.plantilla + ' · ' + libro.estilo}"></p>
+            <div class="acciones">
+                <a class="boton" th:href="@{/libros/{id}(id=${libro.id})}">Abrir</a>
+                <form th:action="@{/libros/{id}/eliminar(id=${libro.id})}" method="post" onsubmit="return confirm('¿Seguro que quieres eliminar?')">
+                    <button class="boton peligro">Eliminar</button>
+                </form>
+            </div>
+        </article>
+    </div>
+</main>
+</body>
+</html>

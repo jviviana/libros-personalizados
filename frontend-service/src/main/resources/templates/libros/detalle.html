@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabecera(${libro.titulo})}"></head>
+<body>
+<header th:replace="~{fragmentos :: menu}"></header>
+<main class="angosto">
+    <div class="tarjeta pagina">
+        <h1 th:text="${libro.titulo}"></h1>
+        <p class="detalle" th:text="${libro.plantilla + ' · ' + libro.estilo + ' · tono ' + libro.tono}"></p>
+        <p class="detalle"
+           th:text="${'Protagonista: ' + libro.protagonista + ' · Tema: ' + libro.tema + ' · Edad del lector: ' + libro.edadLector}"></p>
+        <p class="dedicatoria" th:if="${libro.dedicatoria != null}" th:text="${libro.dedicatoria}"></p>
+
+        <div class="aviso" th:if="${libro.estado != 'GENERADO'}">
+            <p>Error de generación: el libro quedó guardado, pero todavía no tiene capítulos.</p>
+            <form th:action="@{/libros/{id}/reintentar(id=${libro.id})}" method="post">
+                <button class="boton">Reintentar</button>
+            </form>
+        </div>
+
+        <section th:each="capitulo : ${libro.capitulos}">
+            <h2 th:text="${capitulo.numero + '. ' + capitulo.titulo}"></h2>
+            <p th:text="${capitulo.contenido}"></p>
+        </section>
+    </div>
+
+    <div class="acciones">
+        <a class="boton" th:href="@{/libros}">Volver</a>
+        <a class="boton" th:href="@{/libros/{id}/editar(id=${libro.id})}">Editar ficha</a>
+        <form th:action="@{/libros/{id}/eliminar(id=${libro.id})}" method="post" onsubmit="return confirm('¿Seguro que quieres eliminar?')">
+            <button class="boton peligro">Eliminar</button>
+        </form>
+    </div>
+</main>
+</body>
+</html>

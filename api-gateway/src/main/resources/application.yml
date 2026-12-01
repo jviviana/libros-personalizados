@@ -1,0 +1,24 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          # Cada ruta dice a qué microservicio se envía la petición según su dirección.
+          routes:
+            - id: usuarios-service
+              uri: ${USUARIOS_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/auth/**,/api/usuarios/**
+            - id: libros-service
+              uri: ${LIBROS_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/libros/**,/api/plantillas/**,/api/secciones/**,/api/estilos/**
+
+# Debe ser la MISMA clave con la que usuarios-service firma el token
+jwt:
+  secret: ${JWT_SECRET:cambia-esta-clave-por-una-de-32-caracteres-o-mas}
