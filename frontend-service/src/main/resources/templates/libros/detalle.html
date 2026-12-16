@@ -26,7 +26,6 @@
 
     <div class="acciones">
         <a class="boton" th:href="@{/libros}">Volver</a>
-        <a class="boton" th:href="@{/libros/{id}/editar(id=${libro.id})}">Editar ficha</a>
         <form th:action="@{/libros/{id}/eliminar(id=${libro.id})}" method="post" onsubmit="return confirm('¿Seguro que quieres eliminar?')">
             <button class="boton peligro">Eliminar</button>
         </form>
