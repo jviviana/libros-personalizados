@@ -5,8 +5,12 @@ import com.proyecto.generador.dto.GeneracionRequest;
 import com.proyecto.generador.dto.SeccionDto;
 import com.proyecto.generador.service.GeneradorService;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -43,14 +47,21 @@ class GeneradorServiceTest {
                 .containsExactly("El comienzo", "La llamada", "El camino");
     }
 
-    @Test
-    void agregaElCierreSegunElTono() {
-        var req = new GeneracionRequest("Tomás", "los dinosaurios", "educativo", 3, secciones);
+    // El libro más largo (12 capítulos) es el caso con más riesgo de repetir textos.
+    @ParameterizedTest
+    @ValueSource(strings = {"divertido", "emotivo", "aventurero", "educativo"})
+    void noRepiteParrafosEnUnMismoLibro(String tono) {
+        List<SeccionDto> doce = IntStream.rangeClosed(1, 12)
+                .mapToObj(i -> new SeccionDto(i, "Sección " + i, "Guía " + i + " de {protagonista}."))
+                .toList();
+        var req = new GeneracionRequest("Jessica", "el mar", tono, 12, doce);
 
-        List<CapituloDto> capitulos = service.generar(req);
+        List<String> parrafos = service.generar(req).stream()
+                .flatMap(c -> Arrays.stream(c.contenido().split("\n\n")))
+                .toList();
 
-        assertThat(capitulos.get(0).contenido())
-                .endsWith("Ese día, Tomás aprendió algo nuevo sobre los dinosaurios.");
+        assertThat(parrafos).hasSize(36).doesNotHaveDuplicates();   // guía + escena + desarrollo
+        assertThat(parrafos).noneMatch(p -> p.contains("{"));
     }
 
     @Test

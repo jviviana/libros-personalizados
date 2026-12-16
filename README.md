@@ -2,7 +2,7 @@
 
 Aplicación web donde cualquier persona describe el libro que imagina y recibe un **libro completo, dividido en capítulos**, que puede consultar y conservar en su biblioteca.
 
-El usuario elige una **plantilla** de historia (por ejemplo *"Aventura del héroe"* o *"Cuento con moraleja"*) y un **estilo de ilustración**, e indica el título, el protagonista, la edad del lector, el tema, el tono, el número de capítulos (de 3 a 12) y una dedicatoria. El sistema arma un capítulo por cada sección de la plantilla, reemplazando en su guía los marcadores `{protagonista}`, `{tema}` y `{tono}` con los datos del formulario. En el MVP no se usa un modelo de lenguaje externo, así que funciona sin claves ni costos adicionales.
+El usuario elige una **plantilla** de historia (por ejemplo *"Aventura del héroe"* o *"Cuento con moraleja"*) y un **estilo de ilustración**, e indica el título, el protagonista, la edad del lector, el tema, el tono, el número de capítulos (de 3 a 12) y una dedicatoria. El sistema arma un capítulo por cada sección de la plantilla, reemplazando en su guía los marcadores `{protagonista}`, `{tema}` y `{tono}` con los datos del formulario, y completa cada capítulo con una escena y un desarrollo según el tono, sin repetir textos en un mismo libro. En el MVP no se usa un modelo de lenguaje externo, así que funciona sin claves ni costos adicionales.
 
 Proyecto de **Desarrollo de Software 3**, construido con **Spring Boot y microservicios**.
 

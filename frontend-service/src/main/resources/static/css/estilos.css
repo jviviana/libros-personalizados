@@ -41,6 +41,7 @@ input, select, textarea { display: block; box-sizing: border-box; width: 100%; m
 .pagina { padding: 32px 40px; line-height: 1.6; }
 .pagina h1 { text-align: center; }
 .pagina .detalle { text-align: center; }
+.pagina section p { white-space: pre-line; }   /* respeta los párrafos del capítulo */
 .dedicatoria { text-align: center; font-style: italic; }
 
 table { width: 100%; border-collapse: collapse; background: #fff; }
