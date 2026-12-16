@@ -39,9 +39,9 @@ El sistema tiene **5 servicios**: 3 microservicios de negocio, un API Gateway y 
 |---------------------|---------------------------------------------------------------------------------|---------------|
 | `usuarios-service`  | Registro, inicio de sesión con JWT y datos del usuario                          | ✅ Hecho      |
 | `libros-service`    | "Mis libros" y administración del catálogo de plantillas y estilos              | ✅ Hecho      |
-| `generador-service` | Arma los capítulos del libro a partir de las secciones de la plantilla          | ⏳ Pendiente  |
-| `api-gateway`       | Punto único de entrada; protege las rutas con el token                          | ⏳ Pendiente  |
-| `frontend-service`  | Pantallas con Thymeleaf: cuenta, formulario del libro, mis libros y administración | ⏳ Pendiente  |
+| `generador-service` | Arma los capítulos del libro a partir de las secciones de la plantilla          | ✅ Hecho      |
+| `api-gateway`       | Punto único de entrada; protege las rutas con el token                          | ✅ Hecho      |
+| `frontend-service`  | Pantallas con Thymeleaf: cuenta, formulario del libro, mis libros y administración | ✅ Hecho      |
 | PostgreSQL          | Una base de datos por microservicio (`usuarios_db` y `libros_db`)               | ✅ Script `db/init.sql` |
 
 Cada microservicio tiene **su propia base de datos**. Por eso `libros.usuario_id` es una referencia lógica y no una llave foránea.
@@ -100,8 +100,8 @@ Estados de un libro: `PENDIENTE`, `GENERADO` y `ERROR_GENERACION`.
 | Característica      | Límite del MVP                                              |
 |---------------------|-------------------------------------------------------------|
 | Capítulos por libro | De 3 a 12                                                   |
-| Texto por capítulo  | Unas 80 palabras (la guía de cada sección admite 500 caracteres) |
-| Extensión total     | De 1 a 4 páginas (unas 240 a 960 palabras)                  |
+| Texto por capítulo  | Unas 50 a 80 palabras, en varios párrafos cortos (la guía de cada sección admite 500 caracteres) |
+| Extensión total     | Desde unas 150 hasta unas 960 palabras                      |
 | Según la plantilla  | Un capítulo por sección; nunca más capítulos que secciones  |
 
 ## Tecnologías
@@ -115,8 +115,8 @@ Estados de un libro: `PENDIENTE`, `GENERADO` y `ERROR_GENERACION`.
 | Bean Validation               | Validación de las peticiones (`@Valid`, `@Min`, ...) |
 | Spring Security Crypto        | Cifrado de contraseñas con BCrypt                    |
 | **JJWT 0.12**                 | Tokens JWT                                           |
-| **Thymeleaf**                 | Pantallas del front-end (pendiente)                  |
-| Circuit Breaker               | Resiliencia ante fallas del generador (pendiente)    |
+| **Thymeleaf**                 | Pantallas del front-end                  |
+| Circuit Breaker               | Resiliencia ante fallas del generador (Resilience4j) |
 | **PostgreSQL**                | Base de datos                                        |
 | Lombok                        | Menos código repetitivo                              |
 | **Maven**                     | Construcción (incluye Maven Wrapper `mvnw`)          |
@@ -125,7 +125,7 @@ Estados de un libro: `PENDIENTE`, `GENERADO` y `ERROR_GENERACION`.
 
 ## Endpoints
 
-Los servicios leen las cabeceras `X-User-Id` y `X-User-Role`, que agrega el gateway a partir del JWT. Mientras el gateway no exista, se pueden enviar a mano (por ejemplo desde Postman).
+Los servicios leen las cabeceras `X-User-Id` y `X-User-Role`, que agrega el gateway a partir del JWT. Por el gateway (`http://localhost:8080`) se usan las mismas rutas enviando `Authorization: Bearer <token>`.
 
 ### usuarios-service — `http://localhost:8081`
 
@@ -144,6 +144,7 @@ Los servicios leen las cabeceras `X-User-Id` y `X-User-Role`, que agrega el gate
 |---------------------|----------------------------------|-------------------------|
 | GET / POST          | `/api/libros`                    | Usuario autenticado     |
 | GET / DELETE        | `/api/libros/{id}`               | Dueño del libro         |
+| POST                | `/api/libros/{id}/reintentar`    | Dueño del libro         |
 | GET                 | `/api/plantillas`, `/{id}`       | Todos                   |
 | POST / PUT / DELETE | `/api/plantillas`, `/{id}`       | ADMIN                   |
 | GET / POST          | `/api/plantillas/{id}/secciones` | GET todos, POST ADMIN   |
@@ -153,28 +154,27 @@ Los servicios leen las cabeceras `X-User-Id` y `X-User-Role`, que agrega el gate
 
 ## Cómo ejecutarlo
 
-### Con Docker (cuando esté el `docker-compose.yml`)
+### Con Docker
 
 ```bash
 docker-compose up --build
 ```
+
+La aplicación queda en `http://localhost:8084` y el API Gateway en `http://localhost:8080`. El administrador se crea al arrancar con el correo y la contraseña de la tabla de variables de entorno.
 
 ### Sin Docker 
 
 Requisitos: Java 17 y PostgreSQL con un usuario `libros` / `libros123`.
 
 1. Ejecuta `db/init.sql` en PostgreSQL para crear `usuarios_db` y `libros_db`.
-2. Levanta cada servicio en su carpeta:
+2. Levanta cada servicio, cada uno en su propia terminal y dentro de su carpeta, con `./mvnw spring-boot:run`. Los puertos son: `usuarios-service` 8081, `libros-service` 8082, `generador-service` 8083, `frontend-service` 8084 y `api-gateway` 8080.
 
    ```bash
    cd usuarios-service
    ./mvnw spring-boot:run
    ```
 
-   ```bash
-   cd libros-service
-   ./mvnw spring-boot:run
-   ```
+   Repite lo mismo en `libros-service`, `generador-service`, `api-gateway` y `frontend-service`. Para usar la aplicación abre `http://localhost:8084`.
 
 Las tablas se crean solas al arrancar (`ddl-auto: update`).
 
@@ -193,6 +193,8 @@ Cada valor de `application.yml` se puede cambiar con una variable de entorno; si
 | `ADMIN_PASSWORD`              | `admin123`                                        |
 
 ### Pruebas
+
+Dentro de la carpeta de cada servicio:
 
 ```bash
 ./mvnw test
