@@ -39,9 +39,9 @@ El sistema tiene **5 servicios**: 3 microservicios de negocio, un API Gateway y 
 |---------------------|---------------------------------------------------------------------------------|---------------|
 | `usuarios-service`  | Registro, inicio de sesión con JWT y datos del usuario                          | ✅ Hecho      |
 | `libros-service`    | "Mis libros" y administración del catálogo de plantillas y estilos              | ✅ Hecho      |
-| `generador-service` | Arma los capítulos del libro a partir de las secciones de la plantilla          | ⏳ Pendiente  |
-| `api-gateway`       | Punto único de entrada; protege las rutas con el token                          | ⏳ Pendiente  |
-| `frontend-service`  | Pantallas con Thymeleaf: cuenta, formulario del libro, mis libros y administración | ⏳ Pendiente  |
+| `generador-service` | Arma los capítulos del libro a partir de las secciones de la plantilla          | ✅ Hecho      |
+| `api-gateway`       | Punto único de entrada; protege las rutas con el token                          | ✅ Hecho      |
+| `frontend-service`  | Pantallas con Thymeleaf: cuenta, formulario del libro, mis libros y administración | ✅ Hecho      |
 | PostgreSQL          | Una base de datos por microservicio (`usuarios_db` y `libros_db`)               | ✅ Script `db/init.sql` |
 
 Cada microservicio tiene **su propia base de datos**. Por eso `libros.usuario_id` es una referencia lógica y no una llave foránea.
@@ -115,8 +115,8 @@ Estados de un libro: `PENDIENTE`, `GENERADO` y `ERROR_GENERACION`.
 | Bean Validation               | Validación de las peticiones (`@Valid`, `@Min`, ...) |
 | Spring Security Crypto        | Cifrado de contraseñas con BCrypt                    |
 | **JJWT 0.12**                 | Tokens JWT                                           |
-| **Thymeleaf**                 | Pantallas del front-end (pendiente)                  |
-| Circuit Breaker               | Resiliencia ante fallas del generador (pendiente)    |
+| **Thymeleaf**                 | Pantallas del front-end                              |
+| Circuit Breaker               | Resiliencia ante fallas del generador (Resilience4j) |
 | **PostgreSQL**                | Base de datos                                        |
 | Lombok                        | Menos código repetitivo                              |
 | **Maven**                     | Construcción (incluye Maven Wrapper `mvnw`)          |
@@ -125,7 +125,7 @@ Estados de un libro: `PENDIENTE`, `GENERADO` y `ERROR_GENERACION`.
 
 ## Endpoints
 
-Los servicios leen las cabeceras `X-User-Id` y `X-User-Role`, que agrega el gateway a partir del JWT. Mientras el gateway no exista, se pueden enviar a mano (por ejemplo desde Postman).
+Los servicios leen las cabeceras `X-User-Id` y `X-User-Role`, que agrega el gateway a partir del JWT. Desde fuera se entra siempre por el gateway (`http://localhost:8080`) con la cabecera `Authorization: Bearer <token>`; las direcciones de cada servicio sirven para probarlo por separado, sin Docker.
 
 ### usuarios-service — `http://localhost:8081`
 
@@ -144,6 +144,7 @@ Los servicios leen las cabeceras `X-User-Id` y `X-User-Role`, que agrega el gate
 |---------------------|----------------------------------|-------------------------|
 | GET / POST          | `/api/libros`                    | Usuario autenticado     |
 | GET / DELETE        | `/api/libros/{id}`               | Dueño del libro         |
+| POST                | `/api/libros/{id}/reintentar`    | Dueño del libro         |
 | GET                 | `/api/plantillas`, `/{id}`       | Todos                   |
 | POST / PUT / DELETE | `/api/plantillas`, `/{id}`       | ADMIN                   |
 | GET / POST          | `/api/plantillas/{id}/secciones` | GET todos, POST ADMIN   |
@@ -151,20 +152,28 @@ Los servicios leen las cabeceras `X-User-Id` y `X-User-Role`, que agrega el gate
 | GET                 | `/api/estilos`, `/{id}`          | Todos                   |
 | POST / PUT / DELETE | `/api/estilos`, `/{id}`          | ADMIN                   |
 
+### generador-service — `http://localhost:8083`
+
+| Método | Ruta                       | Acceso                              |
+|--------|----------------------------|-------------------------------------|
+| POST   | `/api/generador/capitulos` | Interno: solo lo llama `libros-service` |
+
 ## Cómo ejecutarlo
 
-### Con Docker (cuando esté el `docker-compose.yml`)
+### Con Docker
 
 ```bash
 docker-compose up --build
 ```
+
+Cuando termine de arrancar, abre `http://localhost:8084`. La API queda en `http://localhost:8080`.
 
 ### Sin Docker 
 
 Requisitos: Java 17 y PostgreSQL con un usuario `libros` / `libros123`.
 
 1. Ejecuta `db/init.sql` en PostgreSQL para crear `usuarios_db` y `libros_db`.
-2. Levanta cada servicio en su carpeta:
+2. Levanta cada servicio en su carpeta, cada uno en una terminal:
 
    ```bash
    cd usuarios-service
@@ -175,6 +184,8 @@ Requisitos: Java 17 y PostgreSQL con un usuario `libros` / `libros123`.
    cd libros-service
    ./mvnw spring-boot:run
    ```
+
+   Haz lo mismo con `generador-service`, `api-gateway` y `frontend-service`, y abre `http://localhost:8084`.
 
 Las tablas se crean solas al arrancar (`ddl-auto: update`).
 
@@ -191,8 +202,14 @@ Cada valor de `application.yml` se puede cambiar con una variable de entorno; si
 | `JWT_EXPIRACION_MINUTOS`      | `120`                                             |
 | `ADMIN_EMAIL`                 | `admin@libros.com`                                |
 | `ADMIN_PASSWORD`              | `admin123`                                        |
+| `GENERADOR_URL`               | `http://localhost:8083`                           |
+| `USUARIOS_URL`                | `http://localhost:8081`                           |
+| `LIBROS_URL`                  | `http://localhost:8082`                           |
+| `GATEWAY_URL`                 | `http://localhost:8080`                           |
 
 ### Pruebas
+
+Dentro de `usuarios-service`, `libros-service` o `generador-service`:
 
 ```bash
 ./mvnw test
